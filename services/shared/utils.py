@@ -226,6 +226,22 @@ def save_config_to_file(config_data: Dict[str, Any]) -> str:
     # Update with the new configuration values
     cfg.update(config_data)
 
+    # The GUI can keep an older workflow in browser state and send stale
+    # dataset_configs. For the handwriting Qwen TRM preset, keep the checked-in
+    # config file as the source of truth so old _g/_r workflows do not overwrite
+    # the _T/_R/_M dataset layout.
+    if os.path.basename(config_path) == "config_qwen_edit_pairs.json":
+        canonical_path = PROJECT_ROOT / "config" / "config_qwen_edit_pairs_TRM.json"
+        if canonical_path.is_file():
+            with open(canonical_path, "r", encoding="utf-8") as f:
+                canonical = json.load(f)
+            requested_config_path = cfg.get("config_path", config_path)
+            cfg.update(canonical)
+            cfg["config_path"] = requested_config_path
+            if requested_config_path.endswith("config_qwen_edit_pairs.json"):
+                cfg["config_path"] = config_path
+            cfg["script"] = "train_qwen_image_edit_new.py"
+
     # Write to file
     with open(full_path, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=4, ensure_ascii=False)

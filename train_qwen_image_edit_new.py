@@ -83,6 +83,7 @@ from sklearn.model_selection import train_test_split
 
 from pathlib import Path
 import json
+import types
 
 
 # import sys
@@ -138,6 +139,98 @@ def memory_stats():
     print("\nmemory_stats:\n")
     print(torch.cuda.memory_allocated()/1024**2)
     # print(torch.cuda.memory_cached()/1024**2)
+
+def build_flat_edit_datarows(train_data_dir: str) -> list:
+    """
+    Build flat dataset datarows from {base}_{T,R,M}.png and {base}.txt files.
+    
+    Expected file structure:
+      - {base}_T.png (target image)
+      - {base}_R.png (reference image)
+      - {base}_M.png (mask image)
+      - {base}.txt (caption, fallback to {base}_T.txt if not found)
+    
+    Returns:
+        List of datarow dicts with keys: target_path, reference_path, mask_path, caption_path
+    """
+    train_dir = Path(train_data_dir)
+    datarows = []
+    missing = []
+    
+    if not train_dir.exists():
+        raise RuntimeError(f"Dataset directory does not exist: {train_dir.resolve()}")
+    
+    target_files = sorted(train_dir.glob("*_T.png"))
+    
+    if len(target_files) == 0:
+        # Build detailed error message
+        all_files = sorted(train_dir.glob("*"))[:20]
+        file_names = [f.name for f in all_files]
+        
+        raise RuntimeError(
+            f"No training data found (flat dataset fallback failed)\n"
+            f"train_data_dir: {train_dir.resolve()}\n"
+            f"Folder exists: {train_dir.exists()}\n"
+            f"*_T.png count: {len(list(train_dir.glob('*_T.png')))}\n"
+            f"*_R.png count: {len(list(train_dir.glob('*_R.png')))}\n"
+            f"*_M.png count: {len(list(train_dir.glob('*_M.png')))}\n"
+            f"*.txt count: {len(list(train_dir.glob('*.txt')))}\n"
+            f"First files in directory: {file_names}\n"
+            f"Expected file pattern: {{base}}_T.png, {{base}}_R.png, {{base}}_M.png, {{base}}.txt\n"
+            f"Example: handwriting2_10_T.png, handwriting2_10_R.png, handwriting2_10_M.png, handwriting2_10.txt"
+        )
+    
+    for target_path in target_files:
+        base = target_path.name[:-6]  # remove "_T.png"
+        
+        reference_path = train_dir / f"{base}_R.png"
+        mask_path = train_dir / f"{base}_M.png"
+        caption_path = train_dir / f"{base}.txt"
+        fallback_caption_path = train_dir / f"{base}_T.txt"
+        
+        # Use fallback caption if primary doesn't exist
+        if not caption_path.exists() and fallback_caption_path.exists():
+            caption_path = fallback_caption_path
+        
+        miss = []
+        if not reference_path.exists():
+            miss.append(str(reference_path))
+        if not mask_path.exists():
+            miss.append(str(mask_path))
+        if not caption_path.exists():
+            miss.append(f"{train_dir / f'{base}.txt'} or {fallback_caption_path}")
+        
+        if miss:
+            missing.append((base, miss))
+            continue
+        
+        datarows.append({
+            "target_path": str(target_path),
+            "reference_path": str(reference_path),
+            "mask_path": str(mask_path),
+            "caption_path": str(caption_path),
+            "bucket": "default",
+            "dataset": train_dir.name,
+        })
+    
+    print("[Flat dataset fallback]")
+    print(f"train_data_dir: {train_dir.resolve()}")
+    print(f"*_T.png: {len(list(train_dir.glob('*_T.png')))}")
+    print(f"*_R.png: {len(list(train_dir.glob('*_R.png')))}")
+    print(f"*_M.png: {len(list(train_dir.glob('*_M.png')))}")
+    print(f"*.txt: {len(list(train_dir.glob('*.txt')))}")
+    print(f"created datarows: {len(datarows)}")
+    
+    if missing:
+        print(f"missing rows: {len(missing)}")
+        for base, miss in missing[:20]:
+            print(f"  {base}: missing {miss}")
+    
+    for row in datarows[:10]:
+        print(row)
+    
+    return datarows
+
 
 def parse_freeze_layers(freeze_layers_str):
     '''Parse freeze layers string in format like "0-10,50-59,65" and return a list of layer numbers to freeze'''
@@ -694,15 +787,23 @@ def parse_args(input_args=None):
     else:
         args = parser.parse_args()
 
+    # Initialize config_args to empty dict
+    config_args = {}
+    
     # Load config file if provided
     if args.config_path and os.path.exists(args.config_path):
         try:
             with open(args.config_path, 'r', encoding='utf-8') as f:
                 config_args = json.load(f)
+            
             # Update args with values from config file
             # Ensure that config values override command-line arguments
             # Convert config values to the correct types if necessary
             for key, value in config_args.items():
+                # Skip None values to avoid NoneType errors
+                if value is None:
+                    continue
+                    
                 # if hasattr(args, key):
                 # Attempt to convert value to the type of the existing argument
                 arg_type = type(value)
@@ -726,6 +827,20 @@ def parse_args(input_args=None):
                 #     print(f"Config file contains unknown argument: '{key}'. Ignoring.")
         except Exception as e:
             print(f"Could not load config file '{args.config_path}': {e}. Using command-line arguments.")
+            config_args = {}
+    
+    # Detect Windows paths in pretrained_model_name_or_path
+    if args.pretrained_model_name_or_path:
+        model_path = args.pretrained_model_name_or_path
+        if isinstance(model_path, str) and ('\\' in model_path or (len(model_path) > 1 and model_path[1] == ':')):
+            raise ValueError(
+                f"Windows path detected: '{model_path}'\n"
+                f"This script is running in a Linux container. Please use Linux paths instead.\n"
+                f"Examples of valid paths:\n"
+                f"  - qwen_models/qwen_image_nf4\n"
+                f"  - /workspace/qwen_models/qwen_image_nf4\n"
+                f"  - /mnt/data/models/qwen_image_nf4"
+            )
 
     print(f"Using config: {args}")
     return args, config_args
@@ -1427,20 +1542,47 @@ def main(args, config_args):
                         text_encoder_one,
                         vae)
             
-            # Handle validation split
-            if args.validation_ratio > 0 and not os.path.exists(val_subset_metadata_path):
-                train_ratio = 1 - args.validation_ratio
-                validation_ratio = args.validation_ratio
-                if len(cache_datarows) == 1:
-                    cache_datarows = cache_datarows + cache_datarows.copy()
-                    validation_ratio = 0.5
-                    train_ratio = 0.5
-                training_datarows, validation_datarows = train_test_split(
-                    cache_datarows,
-                    train_size=train_ratio,
-                    test_size=validation_ratio
-                )
-                cache_datarows = training_datarows.copy()
+            # Fallback: If no datarows were created, try flat dataset loader
+            if len(cache_datarows) == 0:
+                print("[WARNING] cache_datarows is empty. Attempting flat dataset fallback...")
+                try:
+                    flat_datarows = build_flat_edit_datarows(train_data_dir)
+                    raise RuntimeError(
+                        "Flat dataset fallback found "
+                        f"{len(flat_datarows)} _T/_R/_M rows, but these rows are not compatible "
+                        "with CachedJsonDataset because they do not contain json_path. "
+                        "Use dataset_configs with image suffixes _T/_R/_M so the script can build "
+                        "cached JSON rows before training."
+                    )
+                except Exception as e:
+                    print(f"[ERROR] Flat dataset fallback failed: {e}")
+                    raise RuntimeError(
+                        f"No training datarows could be created.\n"
+                        f"Original cache_process result: 0 datarows\n"
+                        f"Flat dataset fallback error:\n{e}"
+                    ) from e
+            
+            # Handle validation split (safe version)
+            if not os.path.exists(val_subset_metadata_path) and len(cache_datarows) > 1:
+                if args.validation_ratio > 0:
+                    train_ratio = 1 - args.validation_ratio
+                    validation_ratio = args.validation_ratio
+                    training_datarows, validation_datarows = train_test_split(
+                        cache_datarows,
+                        train_size=train_ratio,
+                        test_size=validation_ratio
+                    )
+                    cache_datarows = training_datarows.copy()
+                else:
+                    # No validation ratio, use all as training
+                    training_datarows = cache_datarows.copy()
+                    validation_datarows = []
+            else:
+                # Only 1 or fewer datarows, use all as training (no split)
+                if len(cache_datarows) <= 1:
+                    print(f"[INFO] Only {len(cache_datarows)} datarow(s). Skipping validation split.")
+                training_datarows = cache_datarows.copy()
+                validation_datarows = []
             
             
             if not os.path.exists(subset_metadata_path) or recreate_cache:

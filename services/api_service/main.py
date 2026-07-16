@@ -160,6 +160,8 @@ async def start_training(config: TrainingConfig):
         # Save configuration
         config_dict = config.model_dump()
         config_path = save_config_to_file(config_dict)
+        with open(config_path, "r", encoding="utf-8") as f:
+            saved_config = json.load(f)
         
         # Generate job ID
         job_id = generate_job_id()
@@ -172,14 +174,14 @@ async def start_training(config: TrainingConfig):
             job_id,
             JobAction.START.value,
             {
-                "script": config.script,
+                "script": saved_config.get("script", config.script),
                 "config_path": config_path
             })
         
         # Track job
         active_jobs[job_id] = {
             "status": "queued",
-            "config": config_dict,
+            "config": saved_config,
             "started_at": time.time()
         }
         

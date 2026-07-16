@@ -1,0 +1,48 @@
+{
+  "script": "train_flux_lora_ui_with_mask.py",
+  "config_path": "config/flux_fill_gui_object_removal.json",
+
+  "seed": 4321,
+  "mixed_precision": "bf16",
+  "report_to": "tensorboard",
+
+  "output_dir": "E:\\T2ITrainer_output\\flux_fill_object_removal",
+  "save_name": "flux_fill_object_removal_v1",
+
+  "pretrained_model_name_or_path": "E:\\T2ITrainer\\flux_models\\fill",
+  "train_data_dir": "E:\\datasets\\object_removal",
+
+  "optimizer": "AdamW",
+  "lr_scheduler": "constant",
+  "learning_rate": 0.0001,
+  "lr_warmup_steps": 0,
+
+  "train_batch_size": 1,
+  "repeats": 1,
+  "gradient_accumulation_steps": 1,
+  "num_train_epochs": 10,
+
+  "save_model_epochs": 1,
+  "validation_epochs": 1,
+  "validation_ratio": 0.1,
+  "skip_epoch": 0,
+  "skip_step": 0,
+
+  "rank": 32,
+  "rank_alpha": 32.0,
+  "use_lokr": false,
+
+  "gradient_checkpointing": true,
+  "recreate_cache": true,
+  "resolution": "512",
+
+  "caption_dropout": 0.1,
+  "mask_dropout": 0.05,
+
+  "blocks_to_swap": 10,
+  "reg_ratio": 0.7,
+  "reg_timestep": 900,
+
+  "cosine_restarts": 1,
+  "max_time_steps": 1100
+}

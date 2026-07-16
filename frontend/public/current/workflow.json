@@ -4,39 +4,47 @@
       "id": "script",
       "type": "scriptNode",
       "position": {
-        "x": 50,
-        "y": 300
+        "x": -165.3575726947039,
+        "y": 292.4007305807281
       },
       "data": {
-        "scriptName": "train_flux2klein.py",
-        "configPath": "config_new_pairs.json"
+        "scriptName": "train_flux_lora_ui_with_mask.py",
+        "configPath": "config/DI_Handwriting_note_0713.json"
       },
-      "width": 283,
-      "height": 382,
+      "width": 287,
+      "height": 378,
       "selected": false,
-      "dragging": false
+      "dragging": false,
+      "positionAbsolute": {
+        "x": -165.3575726947039,
+        "y": 292.4007305807281
+      }
     },
     {
       "id": "dir",
       "type": "directoryNode",
       "position": {
-        "x": 448.6026832460733,
-        "y": -12.879253926701546
+        "x": -61.32102796193331,
+        "y": -169.86736449095963
       },
       "data": {
-        "pretrained_model_name_or_path": "E:\\hf_models\\klein\\klein4b",
-        "output_dir": "E:\\T2ITrainer_output\\klein",
-        "save_name": "anything2real_face",
-        "logging_dir": "E:\\T2ITrainer_output\\log",
-        "train_data_dir": "E:\\data\\dataset",
+        "pretrained_model_name_or_path": "/mnt/data/dajin/workspace/proj_pola/T2ITrainer/flux_models/fill",
+        "output_dir": "output/DI_Handwriting_note_0713",
+        "save_name": "DI_Handwriting_note_0713",
+        "logging_dir": "output/DI_Handwriting_note_0713/log",
+        "train_data_dir": "/mnt/data/dataset/AVIP/derived/handwriting/handwriting_note",
         "model_path": "",
         "vae_path": "",
         "pinned": true
       },
-      "width": 532,
-      "height": 341,
+      "width": 516,
+      "height": 339,
       "selected": false,
-      "dragging": false
+      "dragging": false,
+      "positionAbsolute": {
+        "x": -61.32102796193331,
+        "y": -169.86736449095963
+      }
     },
     {
       "id": "lora",
@@ -46,15 +54,15 @@
         "y": 347.8681919203351
       },
       "data": {
-        "rank": 64,
-        "rank_alpha": 64,
+        "rank": 32,
+        "rank_alpha": 32,
         "use_lokr": false,
         "lokr_factor": 4,
         "lora_layers": "all",
         "pinned": true
       },
-      "width": 438,
-      "height": 249,
+      "width": 425,
+      "height": 247,
       "selected": false,
       "dragging": false,
       "positionAbsolute": {
@@ -70,16 +78,16 @@
         "y": -115.87057739971982
       },
       "data": {
-        "resolution": "512",
+        "resolution": "1024",
         "train_batch_size": 1,
-        "num_train_epochs": 20,
-        "learning_rate": 1,
-        "optimizer": "prodigy",
+        "num_train_epochs": 60,
+        "learning_rate": 0.0001,
+        "optimizer": "adamw",
         "mixed_precision": "bf16",
         "seed": 4321,
         "gradient_checkpointing": true,
         "caption_dropout": 0.1,
-        "save_model_epochs": 1,
+        "save_model_epochs": 2,
         "blocks_to_swap": 10,
         "recreate_cache": true,
         "validation_epochs": 1,
@@ -93,12 +101,12 @@
         "freeze_transformer_layers": "",
         "freeze_single_transformer_layers": "",
         "pinned": true,
-        "lr_scheduler": "constant",
+        "lr_scheduler": "cosine",
         "report_to": "wandb"
       },
-      "width": 817,
-      "height": 821,
-      "selected": false,
+      "width": 795,
+      "height": 869,
+      "selected": true,
       "positionAbsolute": {
         "x": 1059.1540311182137,
         "y": -115.87057739971982
@@ -109,7 +117,7 @@
       "id": "ds_list",
       "type": "datasetListNode",
       "position": {
-        "x": 450,
+        "x": 450.6973718331751,
         "y": 1000
       },
       "data": {
@@ -118,28 +126,32 @@
         ]
       },
       "width": 250,
-      "height": 156,
+      "height": 155,
       "selected": false,
-      "dragging": false
+      "dragging": false,
+      "positionAbsolute": {
+        "x": 450.6973718331751,
+        "y": 1000
+      }
     },
     {
       "id": "dataset",
       "type": "datasetConfigNode",
       "position": {
-        "x": 743.5005002104551,
-        "y": 998.1548555105335
+        "x": 748.651588675298,
+        "y": 818.3525338876228
       },
       "data": {
-        "train_data_dir": "E:\\data\\anything2real_face\\",
+        "train_data_dir": "data/body_handwriting_qwenedit",
         "repeats": 10
       },
-      "width": 346,
-      "height": 529,
+      "width": 331,
+      "height": 527,
       "selected": false,
       "dragging": false,
       "positionAbsolute": {
-        "x": 743.5005002104551,
-        "y": 998.1548555105335
+        "x": 748.651588675298,
+        "y": 818.3525338876228
       }
     },
     {
@@ -156,7 +168,7 @@
         ]
       },
       "width": 250,
-      "height": 218,
+      "height": 217,
       "selected": false,
       "positionAbsolute": {
         "x": 1214.246402930659,
@@ -177,7 +189,7 @@
         ]
       },
       "width": 250,
-      "height": 184,
+      "height": 183,
       "selected": false,
       "positionAbsolute": {
         "x": 1213.7700897638622,
@@ -198,7 +210,7 @@
         ]
       },
       "width": 250,
-      "height": 184,
+      "height": 183,
       "selected": false,
       "positionAbsolute": {
         "x": 1217.0333819127382,
@@ -219,7 +231,7 @@
         ]
       },
       "width": 250,
-      "height": 184,
+      "height": 183,
       "selected": false,
       "positionAbsolute": {
         "x": 1210.3293946279164,
@@ -240,7 +252,7 @@
         ]
       },
       "width": 250,
-      "height": 184,
+      "height": 183,
       "selected": false,
       "positionAbsolute": {
         "x": 1210.7280049812794,
@@ -257,10 +269,10 @@
       },
       "data": {
         "key": "train",
-        "suffix": "_g"
+        "suffix": "_T"
       },
-      "width": 346,
-      "height": 137,
+      "width": 331,
+      "height": 136,
       "selected": false,
       "positionAbsolute": {
         "x": 1607.7619764001606,
@@ -280,8 +292,8 @@
         "image": "train",
         "from_image": ""
       },
-      "width": 346,
-      "height": 192,
+      "width": 331,
+      "height": 191,
       "selected": false,
       "positionAbsolute": {
         "x": 1621.0580963757252,
@@ -303,7 +315,7 @@
         ]
       },
       "width": 250,
-      "height": 240,
+      "height": 239,
       "selected": false,
       "positionAbsolute": {
         "x": 1621.2361009587325,
@@ -322,8 +334,8 @@
         "sample_type": "from_same_name",
         "image": "ref"
       },
-      "width": 346,
-      "height": 138,
+      "width": 331,
+      "height": 136,
       "selected": false,
       "positionAbsolute": {
         "x": 1985.5896084536985,
@@ -349,8 +361,8 @@
           "min_length": 2
         }
       },
-      "width": 502,
-      "height": 286,
+      "width": 479,
+      "height": 284,
       "selected": false,
       "positionAbsolute": {
         "x": 1628.85090532692,
@@ -371,8 +383,8 @@
         "reference_config": "ref_list",
         "caption_dropout": 0.1
       },
-      "width": 346,
-      "height": 192,
+      "width": 331,
+      "height": 191,
       "selected": false,
       "positionAbsolute": {
         "x": 1626.8166459058148,
@@ -389,11 +401,11 @@
       },
       "data": {
         "label": "Image Item",
-        "suffix": "_r",
+        "suffix": "_R",
         "key": "ref"
       },
-      "width": 346,
-      "height": 137,
+      "width": 331,
+      "height": 136,
       "selected": false,
       "dragging": false,
       "positionAbsolute": {
@@ -530,6 +542,6 @@
       "id": "reactflow__edge-img_listimg_vcq8f-imageConfigNode_obbbr3in"
     }
   ],
-  "timestamp": 1771343670.246113,
+  "timestamp": 1783918502.351389,
   "version": "1.0"
 }

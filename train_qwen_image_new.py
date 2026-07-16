@@ -695,6 +695,8 @@ def parse_args(input_args=None):
     else:
         args = parser.parse_args()
 
+    config_args = {}
+
     # Load config file if provided
     if args.config_path and os.path.exists(args.config_path):
         try:
@@ -704,6 +706,9 @@ def parse_args(input_args=None):
             # Ensure that config values override command-line arguments
             # Convert config values to the correct types if necessary
             for key, value in config_args.items():
+                if value is None:
+                    continue
+
                 # if hasattr(args, key):
                 # Attempt to convert value to the type of the existing argument
                 arg_type = type(value)
@@ -727,6 +732,7 @@ def parse_args(input_args=None):
                 #     print(f"Config file contains unknown argument: '{key}'. Ignoring.")
         except Exception as e:
             print(f"Could not load config file '{args.config_path}': {e}. Using command-line arguments.")
+            config_args = {}
 
     print(f"Using config: {args}")
     return args, config_args
@@ -1500,6 +1506,11 @@ def main(args, config_args):
         
     datarows = datarows * args.repeats
     print(f"Total datarows for training: {len(datarows)}")
+    if len(datarows) == 0:
+        raise RuntimeError(
+            "No training datarows were created. Check config_path, dataset_configs, "
+            "train_data_dir, and image suffix rules before starting training."
+        )
     
     # For mixed precision training we cast all non-trainable weights (vae, non-lora text_encoder and non-lora transformer) to half-precision
     # as these weights are only used for inference, keeping weights in full precision is not required.

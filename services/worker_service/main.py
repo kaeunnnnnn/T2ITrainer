@@ -393,6 +393,20 @@ class WorkerService:
         # Create job runner
         script = config.get("script", "train_flux_lora_ui_kontext_new.py")
         config_path = config.get("config_path", "config.json")
+
+        # The GUI can enqueue stale values for this preset. Normalize once more
+        # at the worker boundary so the subprocess sees the TRM config/script.
+        if os.path.basename(config_path) == "config_qwen_edit_pairs.json":
+            canonical_path = PROJECT_ROOT / "config" / "config_qwen_edit_pairs.json"
+            if canonical_path.is_file():
+                config_path = str(canonical_path)
+                try:
+                    with open(canonical_path, "r", encoding="utf-8") as f:
+                        saved_config = json.load(f)
+                    script = saved_config.get("script", "train_qwen_image_edit_new.py")
+                except Exception as e:
+                    logger.warning(f"Could not load canonical Qwen TRM config: {e}")
+                    script = "train_qwen_image_edit_new.py"
         
         runner = JobRunner(job_id, script, config_path, self.sqlite_mq)
         

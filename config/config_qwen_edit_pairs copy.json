@@ -1,0 +1,276 @@
+{
+    "pretrained_model_name_or_path": "qwen_models/qwen_image_nf4",
+    "output_dir": "result/qwen/output",
+    "save_name": "handwriting_qwen_inpaint",
+    "train_data_dir": "data/body_handwriting_qwenedit",
+    "repeats": 1,
+    "validation_epochs": 1,
+    "seed": 4321,
+    "train_batch_size": 1,
+    "num_train_epochs": 20,
+    "resume_from_checkpoint": null,
+    "gradient_accumulation_steps": 1,
+    "gradient_checkpointing": true,
+    "learning_rate": 1.0,
+    "lr_scheduler": "constant",
+    "cosine_restarts": 1,
+    "lr_warmup_steps": 0,
+    "optimizer": "prodigy",
+    "logging_dir": "logs",
+    "report_to": "tensorboard",
+    "mixed_precision": "bf16",
+    "use_lokr": false,
+    "rank": 64,
+    "rank_alpha": 64.0,
+    "lokr_factor": 4,
+    "save_model_epochs": 1,
+    "save_model_steps": -1,
+    "skip_epoch": 0,
+    "skip_step": 0,
+    "validation_ratio": 0.1,
+    "model_path": "",
+    "allow_tf32": true,
+    "recreate_cache": true,
+    "recreate_cache_target": false,
+    "recreate_cache_reference": false,
+    "recreate_cache_caption": false,
+    "caption_dropout": 0.1,
+    "resolution": "512",
+    "weighting_scheme": "logit_normal",
+    "logit_mean": 0.0,
+    "logit_std": 1.0,
+    "mode_scale": 1.29,
+    "freeze_transformer_layers": "",
+    "lora_layers": "",
+    "guidance_scale": 1,
+    "blocks_to_swap": 10,
+    "use_new_rope": true,
+    "nln_samples": 10,
+    "nln_scale": 0.02,
+    "nln_method": "default",
+    "image_configs": {},
+    "target_configs": {
+        "train_R": [
+            {
+                "image": "train",
+                "from_image": "R"
+            }
+        ],
+        "train_3D": [
+            {
+                "image": "train",
+                "from_image": "3D"
+            }
+        ],
+        "train_A": [
+            {
+                "image": "train",
+                "from_image": "A"
+            }
+        ],
+        "train_L": [
+            {
+                "image": "train",
+                "from_image": "L"
+            }
+        ],
+        "train_SIMPLE": [
+            {
+                "image": "train",
+                "from_image": "SIMPLE"
+            }
+        ],
+        "train_W": [
+            {
+                "image": "train",
+                "from_image": "W"
+            }
+        ]
+    },
+    "reference_configs": {
+        "train_R": [
+            {
+                "sample_type": "from_same_name",
+                "image": "R"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ],
+        "train_3D": [
+            {
+                "sample_type": "from_same_name",
+                "image": "3D"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ],
+        "train_A": [
+            {
+                "sample_type": "from_same_name",
+                "image": "A"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ],
+        "train_L": [
+            {
+                "sample_type": "from_same_name",
+                "image": "L"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ],
+        "train_SIMPLE": [
+            {
+                "sample_type": "from_same_name",
+                "image": "SIMPLE"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ],
+        "train_W": [
+            {
+                "sample_type": "from_same_name",
+                "image": "W"
+            },
+            {
+                "sample_type": "from_subdir",
+                "image": "train",
+                "suffix": "_T",
+                "resize": "512",
+                "count": 3
+            }
+        ]
+    },
+    "caption_configs": {},
+    "batch_configs": [
+        {
+            "target_config": "train_3D",
+            "reference_config": "train_3D",
+            "reference_dropout": 0.75,
+            "caption_config": "train_3D",
+            "caption_dropout": 0.1
+        },
+        {
+            "target_config": "train_A",
+            "reference_config": "train_A",
+            "reference_dropout": 0.75,
+            "caption_config": "train_A",
+            "caption_dropout": 0.1
+        },
+        {
+            "target_config": "train_L",
+            "reference_config": "train_L",
+            "reference_dropout": 0.75,
+            "caption_config": "train_L",
+            "caption_dropout": 0.1
+        },
+        {
+            "target_config": "train_R",
+            "reference_config": "train_R",
+            "reference_dropout": 0.75,
+            "caption_config": "train_R",
+            "caption_dropout": 0.1
+        },
+        {
+            "target_config": "train_SIMPLE",
+            "reference_config": "train_SIMPLE",
+            "reference_dropout": 0.75,
+            "caption_config": "train_SIMPLE",
+            "caption_dropout": 0.1
+        },
+        {
+            "target_config": "train_W",
+            "reference_config": "train_W",
+            "reference_dropout": 0.75,
+            "caption_config": "train_W",
+            "caption_dropout": 0.1
+        }
+    ],
+    "script": "train_qwen_image_edit_new.py",
+    "config_path": "config/config_qwen_edit_pairs.json",
+    "max_time_steps": 0,
+    "mask_dropout": 0.0,
+    "reg_ratio": 0.0,
+    "reg_timestep": 0,
+    "use_two_captions": false,
+    "slider_positive_scale": 1.0,
+    "slider_negative_scale": -1.0,
+    "training_set": null,
+    "dataset_configs": [
+        {
+            "train_data_dir": "E:\\data\\anything2real_face\\",
+            "resolution": "512",
+            "recreate_cache": false,
+            "repeats": 10,
+            "image_configs": {
+                "train": {
+                    "suffix": "_g"
+                },
+                "ref": {
+                    "suffix": "_r"
+                }
+            },
+            "target_configs": {
+                "train_target": [
+                    {
+                        "image": "train"
+                    }
+                ]
+            },
+            "reference_configs": {
+                "ref_list": [
+                    {
+                        "sample_type": "from_same_name",
+                        "image": "ref"
+                    }
+                ]
+            },
+            "caption_configs": {
+                "train_caption": {
+                    "ext": ".txt",
+                    "image": "train",
+                    "reference_list": {
+                        "reference_config": "ref_list",
+                        "resize": "384",
+                        "dropout": 0.1,
+                        "min_length": 2
+                    }
+                }
+            },
+            "batch_configs": [
+                {
+                    "target_config": "train_target",
+                    "caption_config": "train_caption",
+                    "caption_dropout": 0.1,
+                    "reference_config": "ref_list"
+                }
+            ]
+        }
+    ]
+}

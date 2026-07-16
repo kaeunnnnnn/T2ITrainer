@@ -18,8 +18,10 @@ const getApiBaseUrl = (): string => {
     return '';
   }
 
-  // Default to the expected backend location
-  return 'http://127.0.0.1:8000';
+  // Default to the backend on the same host the page was loaded from
+  // (works for both localhost port-forwarding and direct LAN-IP access).
+  const host = window.location.hostname || '127.0.0.1';
+  return `http://${host}:8000`;
 };
 
 export const API_BASE_URL = getApiBaseUrl();

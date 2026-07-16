@@ -319,6 +319,20 @@ def save_config_to_file(config: TrainingConfig) -> str:
     }
     cfg.update(ui_vals)
 
+    # Keep the handwriting Qwen TRM preset authoritative even when the GUI
+    # sends an older workflow payload with stale dataset_configs.
+    if os.path.basename(config_path) == "config_qwen_edit_pairs.json":
+        canonical_path = Path("config") / "config_qwen_edit_pairs_TRM.json"
+        if canonical_path.is_file():
+            with open(canonical_path, "r", encoding="utf-8") as f:
+                canonical = json.load(f)
+            requested_config_path = cfg.get("config_path", config_path)
+            cfg.update(canonical)
+            cfg["config_path"] = requested_config_path
+            if requested_config_path.endswith("config_qwen_edit_pairs.json"):
+                cfg["config_path"] = config_path
+            cfg["script"] = "train_qwen_image_edit_new.py"
+
     # If json_editor is provided, update with its content (for template/JSON editing)
     # if config.json_editor:
     #     try:
@@ -384,9 +398,11 @@ async def run_training(config: TrainingConfig):
     try:
         # Save configuration to file first
         config_path = save_config_to_file(config)
+        with open(config_path, "r", encoding="utf-8") as f:
+            saved_config = json.load(f)
 
         # Run the training script
-        result = run_training_script(config.script, config_path)
+        result = run_training_script(saved_config.get("script", config.script), config_path)
 
         return result
 
@@ -846,6 +862,9 @@ async def websocket_training_endpoint(websocket: WebSocket):
             config_obj = TrainingConfig(**config_data)
             config_path = save_config_to_file(config_obj)
             print(f"Configuration saved to: {config_path}")  # Debug print
+            with open(config_path, "r", encoding="utf-8") as f:
+                saved_config = json.load(f)
+            script_path = saved_config.get("script", script_path)
 
             # Send connection acknowledgment
             try:

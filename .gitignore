@@ -1,44 +1,129 @@
+# .env
+# .idea
+
+# # Python
+# venv
+# __pycache__
+# *.egg-info
+# build
+# wd14_tagger_model
+
+# # IDE and Editor specific
+# .vscode
+
+# # CUDNN for Windows
+# cudnn_windows
+
+# # Cache and temporary files
+# .cache
+# .DS_Store
+
+# # Scripts and executables
+# locon
+# gui-user.bat
+# gui-user.ps1
+
+# # Version control
+# SmilingWolf
+# wandb
+
+# # Setup and logs
+# setup.log
+# logs
+
+# # Miscellaneous
+# uninstall.txt
+
+# # Test files
+# test/output
+# test/log*
+# test/*.json
+# test/ft
+
+# # Temporary requirements
+# requirements_tmp_for_setup.txt
+
+# # Version specific
+# 0.13.3
+
+# *.npz
+# presets/*/user_presets/*
+
+# test_result
+
+# Kolors_models/*
+
+# generation
+# togetherai/**
+# sd3.5L/*
+# sd3.5M/*
+# flux_models
+# qwen_models
+# z_img_models
+# longcat_models
+
+# tasks.db
+# Env / secrets
 .env
+.env.*
+!.env.example
+
+# IDE
 .idea
+.vscode
+
+# Git
+.git
+.gitignore
 
 # Python
 venv
+.venv
 __pycache__
+*.pyc
+*.pyo
+*.pyd
 *.egg-info
 build
+dist
+pip-wheel-metadata
+
+# Local models / taggers
 wd14_tagger_model
-
-# IDE and Editor specific
-.vscode
-
-# CUDNN for Windows
+SmilingWolf
 cudnn_windows
 
 # Cache and temporary files
 .cache
+.cache/**
 .DS_Store
+*.tmp
+*.temp
 
-# Scripts and executables
+# Scripts and local executables
 locon
 gui-user.bat
 gui-user.ps1
-
-# Version control
-SmilingWolf
-wandb
-
-# Setup and logs
+run_with_venv.bat
+run_with_venv.sh
 setup.log
-logs
-
-# Miscellaneous
 uninstall.txt
 
-# Test files
+# Logs / experiment tracking
+logs
+logs/**
+wandb
+wandb/**
+
+# Test artifacts
 test/output
+test/output/**
 test/log*
 test/*.json
 test/ft
+test/ft/**
+test_result
+test_result/**
 
 # Temporary requirements
 requirements_tmp_for_setup.txt
@@ -46,20 +131,53 @@ requirements_tmp_for_setup.txt
 # Version specific
 0.13.3
 
+# Dataset / generated artifacts
 *.npz
+generation
+generation/**
+togetherai
+togetherai/**
+
+# User presets
 presets/*/user_presets/*
 
-test_result
+# Database / runtime state
+tasks.db
+*.db
+*.sqlite
+*.sqlite3
 
+# Model directories from existing .gitignore
 Kolors_models/*
-
-generation
-togetherai/**
+kolors_models/*
 sd3.5L/*
 sd3.5M/*
 flux_models
+flux_models/**
 qwen_models
+qwen_models/**
 z_img_models
+z_img_models/**
 longcat_models
+longcat_models/**
 
-tasks.db
+# Large checkpoint/model files
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.gguf
+*.onnx
+
+# Node
+node_modules
+node_modules/**
+frontend/node_modules
+frontend/node_modules/**
+frontend/dist
+frontend/dist/**
+
+# Docker
+Dockerfile.*
+docker-compose*.yml

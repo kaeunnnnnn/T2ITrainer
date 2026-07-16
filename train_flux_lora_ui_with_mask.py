@@ -1522,7 +1522,9 @@ def main(args):
         while len(sigma.shape) < n_dim:
             sigma = sigma.unsqueeze(-1)
         return sigma
-    
+
+    # collect paths of every checkpoint saved during this run (for the end-of-run log)
+    saved_checkpoints = []
     for epoch in range(first_epoch, args.num_train_epochs):
         transformer.train()
         for step, batch in enumerate(train_dataloader):
@@ -1758,6 +1760,7 @@ def main(args):
                         save_path = os.path.join(args.output_dir, f"{args.save_name}-{epoch}-{global_step}")
                         accelerator.save_state(save_path)
                         logger.info(f"Saved state to {save_path}")
+                        saved_checkpoints.append(save_path)
                 
                 if global_step % args.save_model_steps == 0 and args.save_model_steps > 0 and os.path.exists(val_metadata_path):
                     # store rng before validation
@@ -2015,12 +2018,15 @@ def main(args):
         np_seed = abs(int(args.seed)) if args.seed is not None else np.random.seed()
         py_state = python_get_rng_state()
         
-        if (epoch >= args.skip_epoch and epoch % args.save_model_epochs == 0) or epoch == args.num_train_epochs - 1 or (global_step % args.save_model_steps == 0 and args.save_model_steps > 0):
+        # Save at the END of every save_model_epochs-th epoch (1-indexed): with
+        # save_model_epochs=2 this yields odd epochs 1,3,5,...,29 for a 0..29 run.
+        if (epoch >= args.skip_epoch and (epoch + 1) % args.save_model_epochs == 0) or epoch == args.num_train_epochs - 1 or (global_step % args.save_model_steps == 0 and args.save_model_steps > 0):
             # accelerator.wait_for_everyone()
             if accelerator.is_main_process:
                 save_path = os.path.join(args.output_dir, f"{args.save_name}-{epoch}-{global_step}")
                 accelerator.save_state(save_path)
                 logger.info(f"Saved state to {save_path}")
+                saved_checkpoints.append(save_path)
         
         # only execute when val_metadata_path exists
         if ((epoch >= args.skip_epoch and epoch % args.validation_epochs == 0) or epoch == args.num_train_epochs - 1 or (global_step % args.save_model_steps == 0 and args.save_model_steps > 0)) and os.path.exists(val_metadata_path):
@@ -2266,6 +2272,17 @@ def main(args):
         # ==================================================
     
     accelerator.end_training()
+    if accelerator.is_main_process:
+        logger.info("=" * 70)
+        logger.info(f"Training complete. Checkpoints directory: {args.output_dir}")
+        if saved_checkpoints:
+            for p in saved_checkpoints:
+                logger.info(f"  checkpoint: {p}")
+            logger.info(f"Total {len(saved_checkpoints)} checkpoint(s) saved: "
+                        f"epochs {[os.path.basename(p).split('-')[-2] for p in saved_checkpoints]}")
+        else:
+            logger.info("  (no checkpoints were saved)")
+        logger.info("=" * 70)
     print("Saved to ")
     print(args.output_dir)
     print_end_signal()

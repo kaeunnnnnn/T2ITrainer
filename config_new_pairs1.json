@@ -1,0 +1,95 @@
+{
+  "script": "train_qwen_image_edit_new.py",
+  "config_path": "config_new_pairs1.json",
+  "seed": 4321,
+  "mixed_precision": "bf16",
+  "report_to": "tensorboard",
+  "lr_warmup_steps": 0,
+  "output_dir": "result/qwen/output",
+  "save_name": "handwriting_qwen_inpaint",
+  "train_data_dir": "data/body_handwriting_qwenedit",
+  "optimizer": "prodigy",
+  "lr_scheduler": "constant",
+  "learning_rate": 1.0,
+  "train_batch_size": 1,
+  "repeats": 1,
+  "gradient_accumulation_steps": 1,
+  "num_train_epochs": 20,
+  "save_model_epochs": 1,
+  "validation_epochs": 1,
+  "rank": 64,
+  "skip_epoch": 0,
+  "skip_step": 0,
+  "gradient_checkpointing": true,
+  "validation_ratio": 0.1,
+  "pretrained_model_name_or_path": "qwen_models/qwen_image_nf4",
+  "model_path": "",
+  "recreate_cache": true,
+  "resolution": "512",
+  "caption_dropout": 0.1,
+  "cosine_restarts": 1,
+  "max_time_steps": 0,
+  "blocks_to_swap": 10,
+  "mask_dropout": 0.0,
+  "reg_ratio": 0.0,
+  "reg_timestep": 0,
+  "use_two_captions": false,
+  "slider_positive_scale": 1.0,
+  "slider_negative_scale": -1.0,
+  "use_lokr": false,
+  "rank_alpha": 64.0,
+  "lokr_factor": 4,
+  "image_configs": {},
+  "caption_configs": {},
+  "dataset_configs": [
+    {
+      "train_data_dir": "E:\\data\\anything2real_face\\",
+      "resolution": "512",
+      "recreate_cache": false,
+      "repeats": 10,
+      "image_configs": {
+        "train": {
+          "suffix": "_g"
+        },
+        "ref": {
+          "suffix": "_r"
+        }
+      },
+      "target_configs": {
+        "train_target": [
+          {
+            "image": "train"
+          }
+        ]
+      },
+      "reference_configs": {
+        "ref_list": [
+          {
+            "sample_type": "from_same_name",
+            "image": "ref"
+          }
+        ]
+      },
+      "caption_configs": {
+        "train_caption": {
+          "ext": ".txt",
+          "image": "train",
+          "reference_list": {
+            "reference_config": "ref_list",
+            "resize": "384",
+            "dropout": 0.1,
+            "min_length": 2
+          }
+        }
+      },
+      "batch_configs": [
+        {
+          "target_config": "train_target",
+          "caption_config": "train_caption",
+          "caption_dropout": 0.1,
+          "reference_config": "ref_list"
+        }
+      ]
+    }
+  ]
+}

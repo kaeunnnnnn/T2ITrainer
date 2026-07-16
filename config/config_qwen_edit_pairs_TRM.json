@@ -1,0 +1,127 @@
+{
+    "script": "train_qwen_image_edit_new.py",
+    "config_path": "config/config_qwen_edit_pairs_TRM.json",
+    "pretrained_model_name_or_path": "qwen_models/qwen_image_nf4",
+    "output_dir": "result/qwen/output_TRM",
+    "logging_dir": "logs/qwen_TRM",
+    "save_name": "handwriting_qwen_TRM_inpaint",
+    "train_data_dir": "./data/body_handwriting_qwenedit",
+    "repeats": 1,
+    "validation_epochs": 1,
+    "seed": 4321,
+    "train_batch_size": 1,
+    "num_train_epochs": 20,
+    "resume_from_checkpoint": "",
+    "gradient_accumulation_steps": 1,
+    "gradient_checkpointing": true,
+    "learning_rate": 1.0,
+    "lr_scheduler": "constant",
+    "cosine_restarts": 1,
+    "lr_warmup_steps": 0,
+    "optimizer": "prodigy",
+    "report_to": "tensorboard",
+    "mixed_precision": "bf16",
+    "allow_tf32": true,
+    "use_lokr": false,
+    "rank": 64,
+    "rank_alpha": 64.0,
+    "lokr_factor": 4,
+    "save_model_epochs": 1,
+    "save_model_steps": -1,
+    "skip_epoch": 0,
+    "skip_step": 0,
+    "validation_ratio": 0.1,
+    "model_path": "",
+    "recreate_cache": true,
+    "recreate_cache_target": true,
+    "recreate_cache_reference": true,
+    "recreate_cache_caption": true,
+    "caption_dropout": 0.1,
+    "mask_dropout": 0.0,
+    "resolution": "512",
+    "weighting_scheme": "logit_normal",
+    "logit_mean": 0.0,
+    "logit_std": 1.0,
+    "mode_scale": 1.29,
+    "freeze_transformer_layers": "",
+    "lora_layers": "",
+    "guidance_scale": 1,
+    "blocks_to_swap": 10,
+    "use_new_rope": true,
+    "nln_samples": 10,
+    "nln_scale": 0.02,
+    "nln_method": "default",
+    "max_time_steps": 0,
+    "reg_ratio": 0.0,
+    "reg_timestep": 0,
+    "use_two_captions": false,
+    "slider_positive_scale": 1.0,
+    "slider_negative_scale": -1.0,
+    "training_set": "",
+    "dataset_configs": [
+        {
+            "train_data_dir": "./data/body_handwriting_qwenedit",
+            "resolution": "512",
+            "recreate_cache": true,
+            "repeats": 1,
+            "recreate_cache_target": true,
+            "recreate_cache_reference": true,
+            "recreate_cache_caption": true,
+            "image_configs": {
+                "target": {
+                    "suffix": "_T"
+                },
+                "reference": {
+                    "suffix": "_R"
+                },
+                "mask": {
+                    "suffix": "_M"
+                }
+            },
+            "target_configs": {
+                "target_from_reference": [
+                    {
+                        "image": "target",
+                        "from_image": "reference",
+                        "resize": "512"
+                    }
+                ]
+            },
+            "reference_configs": {
+                "reference_and_mask": [
+                    {
+                        "sample_type": "from_same_name",
+                        "image": "reference",
+                        "resize": "512"
+                    },
+                    {
+                        "sample_type": "from_same_name",
+                        "image": "mask",
+                        "resize": "512"
+                    }
+                ]
+            },
+            "caption_configs": {
+                "target_caption": {
+                    "ext": ".txt",
+                    "image": "target",
+                    "reference_list": {
+                        "reference_config": "reference_and_mask",
+                        "resize": "384",
+                        "dropout": 0.1,
+                        "min_length": 1
+                    }
+                }
+            },
+            "batch_configs": [
+                {
+                    "target_config": "target_from_reference",
+                    "caption_config": "target_caption",
+                    "caption_dropout": 0.1,
+                    "reference_config": "reference_and_mask",
+                    "reference_dropout": 0.0
+                }
+            ]
+        }
+    ]
+}

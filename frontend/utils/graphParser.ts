@@ -306,12 +306,12 @@ export const parseGraph = (nodes: Node[], edges: Edge[]): { config: TrainingConf
         
         const buildDataset = (dsNode: Node) => {
             console.log('Building dataset from node:', dsNode);
-            const d: any = {
-                train_data_dir: dsNode.data.train_data_dir,
-                resolution: dsNode.data.resolution || config.resolution,
-                recreate_cache: false,
-                repeats: dsNode.data.repeats || 1,
-            };
+	            const d: any = {
+	                train_data_dir: dsNode.data.train_data_dir,
+	                resolution: dsNode.data.resolution || config.resolution,
+	                recreate_cache: dsNode.data.recreate_cache ?? config.recreate_cache ?? false,
+	                repeats: dsNode.data.repeats || 1,
+	            };
             console.log('Dataset node data:', dsNode.data);
             if(dsNode.data.recreate_cache_label) d.recreate_cache_label = true;
             if(dsNode.data.recreate_cache_target) d.recreate_cache_target = true;
@@ -375,12 +375,12 @@ export const parseGraph = (nodes: Node[], edges: Edge[]): { config: TrainingConf
             // For fallback, just create a simple dataset config
             if (isFallback) {
                 const dsNode = targetNode;
-                const d: any = {
-                    train_data_dir: dsNode.data.train_data_dir,
-                    resolution: dsNode.data.resolution || config.resolution,
-                    recreate_cache: false,
-                    repeats: dsNode.data.repeats || 1,
-                };
+	                const d: any = {
+	                    train_data_dir: dsNode.data.train_data_dir,
+	                    resolution: dsNode.data.resolution || config.resolution,
+	                    recreate_cache: dsNode.data.recreate_cache ?? config.recreate_cache ?? false,
+	                    repeats: dsNode.data.repeats || 1,
+	                };
                 console.log('Dataset node data (fallback):', dsNode.data);
                 if(dsNode.data.recreate_cache_target) d.recreate_cache_target = true;
                 if(dsNode.data.recreate_cache_reference) d.recreate_cache_reference = true;
@@ -393,12 +393,12 @@ export const parseGraph = (nodes: Node[], edges: Edge[]): { config: TrainingConf
             // For fallback, just create a simple dataset config
             if (isFallback) {
                 const dsNode = targetNode;
-                const d: any = {
-                    train_data_dir: dsNode.data.train_data_dir,
-                    resolution: dsNode.data.resolution || config.resolution,
-                    recreate_cache: false,
-                    repeats: dsNode.data.repeats || 1,
-                };
+	                const d: any = {
+	                    train_data_dir: dsNode.data.train_data_dir,
+	                    resolution: dsNode.data.resolution || config.resolution,
+	                    recreate_cache: dsNode.data.recreate_cache ?? config.recreate_cache ?? false,
+	                    repeats: dsNode.data.repeats || 1,
+	                };
                 console.log('Dataset node data (fallback):', dsNode.data);
                 if(dsNode.data.recreate_cache_target) d.recreate_cache_target = true;
                 if(dsNode.data.recreate_cache_reference) d.recreate_cache_reference = true;

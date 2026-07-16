@@ -1,28 +1,28 @@
 {
-    "script": "train_flux2klein.py",
-    "config_path": "config_new_pairs.json",
+    "script": "train_flux_lora_ui_with_mask.py",
+    "config_path": "config/DI_Handwriting_note_0713.json",
     "seed": 4321,
     "mixed_precision": "bf16",
     "report_to": "tensorboard",
     "lr_warmup_steps": 0,
-    "output_dir": "E:\\T2ITrainer_output\\klein",
-    "save_name": "freq_test",
-    "train_data_dir": "E:\\data\\dataset",
-    "optimizer": "prodigy",
-    "lr_scheduler": "constant",
-    "learning_rate": 1.0,
+    "output_dir": "output/DI_Handwriting_note_0713",
+    "save_name": "DI_Handwriting_note_0713",
+    "train_data_dir": "/mnt/data/dataset/AVIP/derived/handwriting/handwriting_note",
+    "optimizer": "adamw",
+    "lr_scheduler": "cosine",
+    "learning_rate": 0.0001,
     "train_batch_size": 1,
     "repeats": 1,
     "gradient_accumulation_steps": 1,
-    "num_train_epochs": 20,
-    "save_model_epochs": 1,
+    "num_train_epochs": 60,
+    "save_model_epochs": 2,
     "validation_epochs": 1,
-    "rank": 128,
+    "rank": 32,
     "skip_epoch": 0,
     "skip_step": 0,
     "gradient_checkpointing": true,
     "validation_ratio": 0.1,
-    "pretrained_model_name_or_path": "E:\\hf_models\\klein\\klein4b",
+    "pretrained_model_name_or_path": "/mnt/data/dajin/workspace/proj_pola/T2ITrainer/flux_models/fill",
     "model_path": "",
     "resume_from_checkpoint": null,
     "recreate_cache": true,
@@ -38,61 +38,58 @@
     "slider_positive_scale": 1.0,
     "slider_negative_scale": -1.0,
     "use_lokr": false,
-    "rank_alpha": 64.0,
+    "rank_alpha": 32.0,
     "lokr_factor": 4,
     "image_configs": {},
     "caption_configs": {},
     "training_set": null,
     "dataset_configs": [
         {
-            "train_data_dir": "E:\\images\\girls_output_test",
+            "train_data_dir": "data/body_handwriting_qwenedit",
             "resolution": "1024",
-            "recreate_cache": false,
-            "repeats": 1,
+            "recreate_cache": true,
+            "repeats": 10,
             "image_configs": {
                 "train": {
                     "suffix": "_T"
                 },
-                "10_high": {
-                    "suffix": "_10_high"
-                },
-                "10_low": {
-                    "suffix": "_10_low"
+                "ref": {
+                    "suffix": "_R"
                 }
             },
             "target_configs": {
-                "train": [
+                "train_target": [
                     {
                         "image": "train"
                     }
                 ]
             },
             "reference_configs": {
-                "10": [
+                "ref_list": [
                     {
-                        "image": "10_low"
-                    },
-                    {
-                        "image": "10_high"
+                        "sample_type": "from_same_name",
+                        "image": "ref"
                     }
                 ]
             },
             "caption_configs": {
-                "train": {
+                "train_caption": {
                     "ext": ".txt",
-                    "image": "train"
+                    "image": "train",
+                    "reference_list": {
+                        "reference_config": "ref_list",
+                        "resize": "384",
+                        "dropout": 0.1,
+                        "min_length": 2
+                    }
                 }
             },
             "batch_configs": [
                 {
-                    "target_config": "train",
-                    "caption_config": "train",
+                    "target_config": "train_target",
+                    "caption_config": "train_caption",
                     "caption_dropout": 0.1,
-                    "reference_config": "10",
-                    "reference_config_extra": {
-                        "dropout": 0.5,
-                        "min": 1
-                    }
+                    "reference_config": "ref_list"
                 }
             ]
         }
